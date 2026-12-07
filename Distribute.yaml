@@ -9,7 +9,8 @@
 Base:
   AppID: org.swiftduet.duetpaint
   Name: DuetPaint
-  Version: 1.0.0
+  # The latest git tag, without its v, and the short hash of the commit, as in 0.1.0-655c5cbd1e2f.
+  Version: "#GitTag-#GitCommit"
   Copyright: © 2026 Rui Nelson Carneiro
   # A PNG of 256 by 256 pixels, smaller than the 1024 by 1024 that sdbundler asks for.
   Icon: Artwork/Icon/Icon.png
