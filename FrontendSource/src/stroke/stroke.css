@@ -1,0 +1,30 @@
+/* The window is transparent: the page paints only its rounded panel. */
+html body {
+  background: transparent;
+}
+
+#root {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 16px;
+}
+
+.widths {
+  display: grid;
+  gap: 4px;
+  padding: 18px;
+}
+
+.widths button {
+  height: 22px;
+  padding: 0 8px;
+  display: grid;
+  align-items: center;
+}
+
+/* A sample of the stroke: a line as thick as the width. */
+.widths span {
+  display: block;
+  background: currentColor;
+  border-radius: 99px;
+}

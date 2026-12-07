@@ -1,0 +1,3 @@
+# What Vite compiles from FrontendSource. Ignores everything, so that the directory stays empty.
+*
+!.gitignore

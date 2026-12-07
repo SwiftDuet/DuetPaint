@@ -1,0 +1,74 @@
+.colors {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The two chosen colours, overlapped as in a paint program: the primary in front. */
+.chosen {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  margin-left: 8px;
+}
+
+.chosen span {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+}
+
+.chosen .secondary {
+  right: 0;
+  bottom: 0;
+}
+
+.chosen .primary {
+  left: 0;
+  top: 0;
+  box-shadow: 0 0 0 1px var(--paper);
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(16, 18px);
+  grid-auto-rows: 18px;
+  gap: 2px;
+  padding: 8px;
+  justify-content: center;
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 2px;
+}
+
+.swatch:hover:not(:disabled),
+.swatch:active:not(:disabled) {
+  background-color: inherit;
+}
+
+/* The chosen colour has a frame that shows on any background. */
+.swatch.current {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--paper);
+  position: relative;
+}
+
+/* The secondary colour has a dashed frame, so that the two can be told apart. */
+.swatch.second {
+  outline: 2px dashed var(--ink);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--paper);
+  position: relative;
+}
+
+.swatch.current.second {
+  outline-style: double;
+}
