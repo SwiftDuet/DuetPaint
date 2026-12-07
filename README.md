@@ -12,6 +12,7 @@ Package.swift
 Distribute.yaml                  the profiles of sdbundler, for macOS, Windows and Linux
 Artwork/Icon/Icon.png            the application's icon
 Distributables/                  where sdbundler puts what it makes (not committed)
+.github/workflows/Distribute.yml CI: makes the distributables of the Mac, Windows and Linux profiles, as zips
 Documentation/
 FrontendSource/                  the frontend's project: React, TypeScript and Vite
 Sources/DuetPaint/               the application

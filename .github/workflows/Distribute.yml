@@ -1,0 +1,153 @@
+# Makes the application's distributables with sdbundler, one for each profile of Distribute.yaml that this workflow
+# names, each on the platform it's for, since Swift doesn't cross-compile, and keeps each as a zip among the run's
+# artifacts, named after the repository, the profile and the version, as in Clicker-Mac-0.1.0-5ee5dffbcaec.zip.
+#
+# The same file serves every sample app: what differs between them, a frontend to compile or a cassette to pack,
+# Scripts/Distribute.py does.
+
+name: Distribute
+
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SWIFT_VERSION: "6.4.2"
+
+jobs:
+  distribute:
+    name: ${{ matrix.profile }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: Mac
+            runner: macos-26
+          - profile: Windows
+            runner: windows-2025
+          - profile: Linux
+            runner: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    env:
+      # ImageMagick's AppImage runs without FUSE, which the runners don't have.
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+        with:
+          # The whole history and the tags, for the version's #GitTag.
+          fetch-depth: 0
+
+      - name: Install Swift
+        uses: tryswift/setup-swift@v1
+        with:
+          swift-version: ${{ env.SWIFT_VERSION }}
+
+      - name: Install Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
+      - name: Install Node.js
+        if: hashFiles('FrontendSource/package.json') != ''
+        uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+
+      - name: Install GTK and WebKitGTK
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
+
+      # sdbundler needs ImageMagick 7, which makes the icons on Windows and Linux; Ubuntu 24.04's package is 6.
+      - name: Install ImageMagick
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p "$RUNNER_TOOL_CACHE/magick"
+          curl -fsSL -o "$RUNNER_TOOL_CACHE/magick/magick" https://imagemagick.org/archive/binaries/magick
+          chmod +x "$RUNNER_TOOL_CACHE/magick/magick"
+          echo "$RUNNER_TOOL_CACHE/magick" >> "$GITHUB_PATH"
+
+      - name: Install ImageMagick
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install imagemagick -y --no-progress
+          $folder = Get-ChildItem "$env:ProgramFiles" -Directory -Filter "ImageMagick-7*" | Select-Object -First 1
+          $folder.FullName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      # sdgen, sdcassette and sdbundler, built from the commit of SwiftDuet that the application depends on, the
+      # head of main, and kept between runs until it changes.
+      - name: Find SwiftDuet's commit
+        id: swiftduet
+        run: echo "commit=$(git ls-remote https://github.com/SwiftDuet/SwiftDuet.git refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore SwiftDuet's tools
+        id: tools
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/SwiftDuetTools
+          key: swiftduet-tools-${{ runner.os }}-${{ env.SWIFT_VERSION }}-${{ steps.swiftduet.outputs.commit }}
+
+      - name: Build SwiftDuet's tools
+        if: steps.tools.outputs.cache-hit != 'true'
+        run: |
+          git clone https://github.com/SwiftDuet/SwiftDuet.git "$RUNNER_TEMP/SwiftDuet"
+          cd "$RUNNER_TEMP/SwiftDuet"
+          git checkout "${{ steps.swiftduet.outputs.commit }}"
+          mkdir -p "$RUNNER_TEMP/SwiftDuetTools"
+          for product in sdgen sdcassette sdbundler; do
+            swift build -c release --product "$product"
+          done
+          bin="$(swift build -c release --show-bin-path)"
+          suffix=""
+          if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; fi
+          for product in sdgen sdcassette sdbundler; do
+            cp "$bin/$product$suffix" "$RUNNER_TEMP/SwiftDuetTools/"
+          done
+
+      - name: Put SwiftDuet's tools on the PATH
+        run: echo "$RUNNER_TEMP/SwiftDuetTools" >> "$GITHUB_PATH"
+
+      - name: Make the distributable
+        run: python Scripts/Distribute.py "${{ matrix.profile }}"
+
+      - name: Name the zip
+        id: zip
+        run: |
+          tag="$(git describe --tags --abbrev=0)"
+          echo "name=${{ github.event.repository.name }}-${{ matrix.profile }}-${tag#v}-$(git rev-parse --short=12 HEAD).zip" >> "$GITHUB_OUTPUT"
+
+      # ditto keeps the bundle's symbolic links, permissions and extended attributes.
+      - name: Zip the distributable
+        if: runner.os == 'macOS'
+        run: ditto -c -k --sequesterRsrc Distributables "${{ steps.zip.outputs.name }}"
+
+      - name: Zip the distributable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path Distributables/* -DestinationPath "${{ steps.zip.outputs.name }}"
+
+      # zip keeps the executable's permission, and -y the symbolic links.
+      - name: Zip the distributable
+        if: runner.os == 'Linux'
+        run: cd Distributables && zip -r -y "../${{ steps.zip.outputs.name }}" .
+
+      # Uploaded as it is, not zipped again, so the artifact is the zip itself, with its name.
+      - name: Upload the zip
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.zip.outputs.name }}
+          archive: false
+          if-no-files-found: error
