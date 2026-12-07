@@ -1,6 +1,7 @@
 # Makes the application's distributables with sdbundler, one for each profile of Distribute.yaml that this workflow
 # names, each on the platform it's for, since Swift doesn't cross-compile, and keeps each as a zip among the run's
 # artifacts, named after the repository, the profile and the version, as in Clicker-Mac-0.1.0-5ee5dffbcaec.zip.
+# On a tag's push, the zips also go in the tag's release on GitHub, which is created if it doesn't exist.
 #
 # The same file serves every sample app: what differs between them, a frontend to compile or a cassette to pack,
 # Scripts/Distribute.py does.
@@ -24,6 +25,9 @@ jobs:
   distribute:
     name: ${{ matrix.profile }}
     runs-on: ${{ matrix.runner }}
+    permissions:
+      # To publish the zips in the release of a tag.
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -154,3 +158,13 @@ jobs:
           path: ${{ steps.zip.outputs.name }}
           archive: false
           if-no-files-found: error
+
+      # On a tag's push, the release of the tag, which the first of the jobs to get here creates, gets the zip.
+      - name: Publish the zip in the tag's release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes \
+            || gh release view "$GITHUB_REF_NAME" > /dev/null
+          gh release upload "$GITHUB_REF_NAME" "${{ steps.zip.outputs.name }}" --clobber
