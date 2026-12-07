@@ -71,11 +71,14 @@ jobs:
           sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
 
       # sdbundler needs ImageMagick 7, which makes the icons on Windows and Linux; Ubuntu 24.04's package is 6.
+      # The AppImage of ImageMagick's latest release, whose name has the version.
       - name: Install ImageMagick
         if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TOOL_CACHE/magick"
-          curl -fsSL -o "$RUNNER_TOOL_CACHE/magick/magick" https://imagemagick.org/archive/binaries/magick
+          gh release download -R ImageMagick/ImageMagick -p "ImageMagick-*-x86_64.AppImage" -O "$RUNNER_TOOL_CACHE/magick/magick"
           chmod +x "$RUNNER_TOOL_CACHE/magick/magick"
           echo "$RUNNER_TOOL_CACHE/magick" >> "$GITHUB_PATH"
 
