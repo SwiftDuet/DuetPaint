@@ -94,11 +94,15 @@ jobs:
           $folder = Get-ChildItem "$env:ProgramFiles" -Directory -Filter "ImageMagick-7*" | Select-Object -First 1
           $folder.FullName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
-      # sdgen, sdcassette and sdbundler, built from the commit of SwiftDuet that the application depends on, the
-      # head of main, and kept between runs until it changes.
+      # sdgen, sdcassette and sdbundler, built from the commit of SwiftDuet that the application depends on, as
+      # SwiftPM resolves it, whether Package.swift asks for a branch or a version, and kept between runs until it
+      # changes.
       - name: Find SwiftDuet's commit
         id: swiftduet
-        run: echo "commit=$(git ls-remote https://github.com/SwiftDuet/SwiftDuet.git refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+        run: |
+          swift package resolve
+          commit=$(python -c "import json; pins = json.load(open('Package.resolved'))['pins']; print(next(p['state']['revision'] for p in pins if p['identity'] == 'swiftduet'))")
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
 
       - name: Restore SwiftDuet's tools
         id: tools
