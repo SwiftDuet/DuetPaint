@@ -54,7 +54,7 @@ final class AppDelegate: DesktopDelegate, PaintModelObserver, PaintSettingsObser
         let model = document?.model
         return MenuBar {
             Menu.application
-            Menu("&File") {
+            Menu(Desktop.shared.standardTexts.fileMenu) {
                 MenuItem("&New…", shortcut: "n") {
                     if let document { document.startNewDocument() } else { self.newDocumentAskingSize() }
                 }
@@ -78,10 +78,10 @@ final class AppDelegate: DesktopDelegate, PaintModelObserver, PaintSettingsObser
                     MenuItem.quit
                 #endif
             }
-            Menu("&Edit") {
-                MenuItem("&Undo", shortcut: "z") { model?.undo() }
+            Menu(Desktop.shared.standardTexts.editMenu) {
+                MenuItem(Desktop.shared.standardTexts.undo, shortcut: "z") { model?.undo() }
                     .enabled(model?.canUndo ?? false)
-                MenuItem("&Redo", shortcut: Self.redoShortcut) { model?.redo() }
+                MenuItem(Desktop.shared.standardTexts.redo, shortcut: Self.redoShortcut) { model?.redo() }
                     .enabled(model?.canRedo ?? false)
                 MenuItem.separator
                 // Delete and Backspace stay the page's, which needs them for the text tool.
