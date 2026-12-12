@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Compiles the frontend with BuildFrontend.py, and runs sdbundler on this project, as a profile of Distribute.yaml
-says.
+"""Compiles the frontend with BuildFrontend.py, and runs sd-cli bundle on this project, as a profile of
+Distribute.yaml says.
 
     Distribute.py [profile]
 
@@ -58,4 +58,4 @@ else:
 
 if subprocess.run([sys.executable, "Scripts/BuildFrontend.py"], cwd=root).returncode != 0:
     sys.exit(1)
-sys.exit(subprocess.run(["sdbundler", "-p", profile, "-o", "Distributables", "--force"], cwd=root).returncode)
+sys.exit(subprocess.run(["sd-cli", "bundle", "-p", profile, "-o", "Distributables", "--force"], cwd=root).returncode)

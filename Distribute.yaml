@@ -1,8 +1,8 @@
-# The profiles of sdbundler, which makes DuetPaint's distributables, with Scripts/Distribute.py or with:
+# The profiles of sd-cli bundle, which makes DuetPaint's distributables, with Scripts/Distribute.py or with:
 #
-#     sdbundler -p Mac -o Distributables      # on macOS
-#     sdbundler -p Windows -o Distributables  # on Windows
-#     sdbundler -p Linux -o Distributables    # on Linux
+#     sd-cli bundle -p Mac -o Distributables      # on macOS
+#     sd-cli bundle -p Windows -o Distributables  # on Windows
+#     sd-cli bundle -p Linux -o Distributables    # on Linux
 #
 # Base is virtual: it has no format, and only gives the others what they share.
 
@@ -12,7 +12,7 @@ Base:
   # The latest git tag, without its v, and the short hash of the commit, as in 0.1.0-655c5cbd1e2f.
   Version: "#GitTag-#GitCommit"
   Copyright: © 2026 Rui Nelson Carneiro
-  # A PNG of 256 by 256 pixels, smaller than the 1024 by 1024 that sdbundler asks for.
+  # A PNG of 256 by 256 pixels, smaller than the 1024 by 1024 that sd-cli bundle asks for.
   Icon: Artwork/Icon/Icon.png
 
 "Mac: Base":

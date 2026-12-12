@@ -2,8 +2,8 @@
 """Compiles the frontend, from FrontendSource into Sources/DuetPaint/Frontend, which the Swift package copies into its
 resources.
 
-It generates the TypeScript of the windows with sdgen, installs the frontend's dependencies if they're missing, empties
-the destination, keeping its .gitignore, and builds the pages with Vite.
+It generates the TypeScript of the windows with sd-cli generate, installs the frontend's dependencies if they're missing,
+empties the destination, keeping its .gitignore, and builds the pages with Vite.
 """
 
 import shutil
@@ -23,7 +23,7 @@ def run(command, cwd):
         sys.exit(1)
 
 
-run(["sdgen", "Sources/DuetPaint", "-e", "ts", "-r", "."], root)
+run(["sd-cli", "generate", "Sources/DuetPaint", "-e", "ts", "-r", "."], root)
 if not (source / "node_modules").is_dir():
     run([npm, "ci"], source)
 

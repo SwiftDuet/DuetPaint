@@ -69,7 +69,7 @@ Package.resolved
 # Written by swift-build on Windows beside the package, besides the one in the resource bundle
 /Info.plist
 
-# sdbundler's build
+# The build of sd-cli bundle
 /.bundlerBuild
 
 .DS_Store
