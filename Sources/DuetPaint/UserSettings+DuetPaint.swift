@@ -18,8 +18,8 @@ extension UserSettings {
     /// `~/.config/duetpaint/settings.json` on Linux.
     static func duetPaint() -> UserSettings {
         UserSettings(
-            macOS: MacOSUserSettingsConfiguration(),
-            windows: WindowsUserSettingsConfiguration(company: "SwiftDuet", application: "DuetPaint"),
+            appKit: AppKitUserSettingsConfiguration(),
+            win32: Win32UserSettingsConfiguration(company: "SwiftDuet", application: "DuetPaint"),
             linux: LinuxUserSettingsConfiguration(directory: "duetpaint")
         )
     }

@@ -13,7 +13,7 @@ private let none = Modifiers()
 /// User settings that live only in memory, so that the tests neither read nor change the application's.
 @MainActor
 private func memoryOnly() -> UserSettings {
-    UserSettings(macOS: nil, windows: nil, linux: nil)
+    UserSettings(appKit: nil, win32: nil, linux: nil)
 }
 
 /// Presses, drags through some points and releases.
