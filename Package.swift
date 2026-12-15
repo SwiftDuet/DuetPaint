@@ -7,7 +7,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     dependencies: [
         // The trait lets the Stroke window be transparent on macOS, where WebKit has no public interface for it.
-        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", branch: "main", traits: ["ApplePrivateAPIs"]),
+        .package(url: "https://github.com/SwiftDuet/SwiftDuet.git", from: "1.0.0", traits: ["ApplePrivateAPIs"]),
     ],
     targets: [
         // The application's identity, which sd-cli bundle writes into AppIdentity.swift as Distribute.yaml's profile says.
