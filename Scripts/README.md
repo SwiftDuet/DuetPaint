@@ -1,6 +1,8 @@
 # Scripts
 
-The scripts need `sd-cli`, Node.js with `npm` and Python 3. Run them from anywhere.
+The scripts need Node.js with `npm` and Python 3. Run them from anywhere.
+
+SwiftDuet's tool, `sd-cli`, doesn't need installing: the scripts run it with `swift run sd-cli`, which is always the version of SwiftDuet that the package uses. SwiftPM builds it the first time, and again when SwiftDuet is updated.
 
 | Script | What it does and when to use it |
 |---|---|

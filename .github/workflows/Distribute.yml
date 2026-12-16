@@ -94,37 +94,22 @@ jobs:
           $folder = Get-ChildItem "$env:ProgramFiles" -Directory -Filter "ImageMagick-7*" | Select-Object -First 1
           $folder.FullName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
-      # sd-cli, built from the commit of SwiftDuet that the application depends on, as SwiftPM resolves it,
-      # whether Package.swift asks for a branch or a version, and kept between runs until it changes.
+      # The commit of SwiftDuet that the application depends on, as SwiftPM resolves it, whether Package.swift asks for a
+      # branch or a version. It's resolved outside .build, which the next step restores.
       - name: Find SwiftDuet's commit
         id: swiftduet
         run: |
-          swift package resolve
+          swift package --scratch-path "$RUNNER_TEMP/Resolve" resolve
           commit=$(python -c "import json; pins = json.load(open('Package.resolved'))['pins']; print(next(p['state']['revision'] for p in pins if p['identity'] == 'swiftduet'))")
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
 
-      - name: Restore sd-cli
-        id: tools
+      # Scripts/Distribute.py runs sd-cli with swift run, which builds it in .build, from that commit. The build is kept
+      # between runs until the commit changes.
+      - name: Restore sd-cli's build
         uses: actions/cache@v4
         with:
-          path: ${{ runner.temp }}/SwiftDuetTools
-          key: swiftduet-tools-${{ runner.os }}-${{ env.SWIFT_VERSION }}-${{ steps.swiftduet.outputs.commit }}
-
-      - name: Build sd-cli
-        if: steps.tools.outputs.cache-hit != 'true'
-        run: |
-          git clone https://github.com/SwiftDuet/SwiftDuet.git "$RUNNER_TEMP/SwiftDuet"
-          cd "$RUNNER_TEMP/SwiftDuet"
-          git checkout "${{ steps.swiftduet.outputs.commit }}"
-          mkdir -p "$RUNNER_TEMP/SwiftDuetTools"
-          swift build -c release --product sd-cli
-          bin="$(swift build -c release --show-bin-path)"
-          suffix=""
-          if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; fi
-          cp "$bin/sd-cli$suffix" "$RUNNER_TEMP/SwiftDuetTools/"
-
-      - name: Put sd-cli on the PATH
-        run: echo "$RUNNER_TEMP/SwiftDuetTools" >> "$GITHUB_PATH"
+          path: .build
+          key: sd-cli-build-${{ runner.os }}-${{ runner.arch }}-${{ env.SWIFT_VERSION }}-${{ steps.swiftduet.outputs.commit }}
 
       - name: Make the distributable
         run: python Scripts/Distribute.py "${{ matrix.profile }}"

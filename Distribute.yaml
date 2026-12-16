@@ -1,8 +1,8 @@
 # The profiles of sd-cli bundle, which makes DuetPaint's distributables, with Scripts/Distribute.py or with:
 #
-#     sd-cli bundle -p Mac -o Distributables      # on macOS
-#     sd-cli bundle -p Windows -o Distributables  # on Windows
-#     sd-cli bundle -p Linux -o Distributables    # on Linux
+#     swift run sd-cli bundle -p Mac -o Distributables      # on macOS
+#     swift run sd-cli bundle -p Windows -o Distributables  # on Windows
+#     swift run sd-cli bundle -p Linux -o Distributables    # on Linux
 #
 # Base is virtual: it has no format, and only gives the others what they share.
 

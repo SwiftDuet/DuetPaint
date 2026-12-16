@@ -58,4 +58,5 @@ else:
 
 if subprocess.run([sys.executable, "Scripts/BuildFrontend.py"], cwd=root).returncode != 0:
     sys.exit(1)
-sys.exit(subprocess.run(["sd-cli", "bundle", "-p", profile, "-o", "Distributables", "--force"], cwd=root).returncode)
+bundle = ["swift", "run", "sd-cli", "bundle", "-p", profile, "-o", "Distributables", "--force"]
+sys.exit(subprocess.run(bundle, cwd=root).returncode)

@@ -7,4 +7,5 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 
-sys.exit(subprocess.run(["sd-cli", "generate", "Sources/DuetPaint", "-e", "ts", "-r", "."], cwd=root).returncode)
+generate = ["swift", "run", "sd-cli", "generate", "Sources/DuetPaint", "-e", "ts", "-r", "."]
+sys.exit(subprocess.run(generate, cwd=root).returncode)

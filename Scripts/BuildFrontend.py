@@ -23,7 +23,7 @@ def run(command, cwd):
         sys.exit(1)
 
 
-run(["sd-cli", "generate", "Sources/DuetPaint", "-e", "ts", "-r", "."], root)
+run(["swift", "run", "sd-cli", "generate", "Sources/DuetPaint", "-e", "ts", "-r", "."], root)
 if not (source / "node_modules").is_dir():
     run([npm, "ci"], source)
 
