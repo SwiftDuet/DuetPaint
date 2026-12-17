@@ -738,3 +738,18 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
         }
     #endif
 }
+
+@MainActor
+@Suite struct HoverTicketTests {
+    @Test func thereIsNoTicketBeforeAToolWindow() {
+        #expect(!HoverTicket().spend())
+    }
+
+    @Test func oneTicketIsSpentOnceHoweverManyWereGained() {
+        let ticket = HoverTicket()
+        ticket.gain()
+        ticket.gain()
+        #expect(ticket.spend())
+        #expect(!ticket.spend())
+    }
+}

@@ -9,6 +9,7 @@ final class ToolsWindow: Window, PaintSettingsObserver {
     private let settings: PaintSettings
     /// Where the window's position is kept between launches.
     private let userSettings: UserSettings
+    private let hoverTicket: HoverTicket
 
     /// The page with the tools.
     override var page: any Page {
@@ -18,15 +19,20 @@ final class ToolsWindow: Window, PaintSettingsObserver {
     /// - Parameters:
     ///   - userSettings: Where the window's position is kept between launches.
     ///   - document: The window to place this one beside, unless it was somewhere else when it last moved.
-    init(settings: PaintSettings, userSettings: UserSettings, beside document: Window) {
+    init(settings: PaintSettings, userSettings: UserSettings, hoverTicket: HoverTicket, beside document: Window) {
         self.settings = settings
         self.userSettings = userSettings
+        self.hoverTicket = hoverTicket
         super.init(title: "Tools",
                    size: Size(width: 92, height: 420),
                    position: userSettings.position(ofWindow: "tools", or: .beside(document, .leftTop)),
                    configuration: .tool.closable(false).resizable(false))
         settings.addObserver(self)
         tool = settings.tool
+    }
+
+    override func mouseDidEnter() {
+        hoverTicket.gain()
     }
 
     override func didMove(to position: Point) {
@@ -57,6 +63,7 @@ final class ColorsWindow: Window, PaintSettingsObserver {
     private let settings: PaintSettings
     /// Where the window's position is kept between launches.
     private let userSettings: UserSettings
+    private let hoverTicket: HoverTicket
 
     /// The page with the colours.
     override var page: any Page {
@@ -66,15 +73,20 @@ final class ColorsWindow: Window, PaintSettingsObserver {
     /// - Parameters:
     ///   - userSettings: Where the window's position is kept between launches.
     ///   - document: The window to place this one beside, unless it was somewhere else when it last moved.
-    init(settings: PaintSettings, userSettings: UserSettings, beside document: Window) {
+    init(settings: PaintSettings, userSettings: UserSettings, hoverTicket: HoverTicket, beside document: Window) {
         self.settings = settings
         self.userSettings = userSettings
+        self.hoverTicket = hoverTicket
         super.init(title: "Colors",
                    size: Size(width: 408, height: 112),
                    position: userSettings.position(ofWindow: "colors", or: .beside(document, .belowCenter)),
                    configuration: .tool.closable(false).resizable(false))
         settings.addObserver(self)
         paintSettings(settings, didChange: .colors)
+    }
+
+    override func mouseDidEnter() {
+        hoverTicket.gain()
     }
 
     override func didMove(to position: Point) {
@@ -107,6 +119,7 @@ final class StrokeWindow: Window, PaintSettingsObserver {
     private let settings: PaintSettings
     /// Where the window's position is kept between launches.
     private let userSettings: UserSettings
+    private let hoverTicket: HoverTicket
 
     /// The page with the stroke's width.
     override var page: any Page {
@@ -116,15 +129,20 @@ final class StrokeWindow: Window, PaintSettingsObserver {
     /// - Parameters:
     ///   - userSettings: Where the window's position is kept between launches.
     ///   - document: The window to place this one beside, unless it was somewhere else when it last moved.
-    init(settings: PaintSettings, userSettings: UserSettings, beside document: Window) {
+    init(settings: PaintSettings, userSettings: UserSettings, hoverTicket: HoverTicket, beside document: Window) {
         self.settings = settings
         self.userSettings = userSettings
+        self.hoverTicket = hoverTicket
         super.init(title: "Stroke",
                    size: Size(width: 124, height: 180),
                    position: userSettings.position(ofWindow: "stroke", or: .beside(document, .leftBottom)),
                    configuration: .tool.closable(false).resizable(false).frameless(true).transparent(true))
         settings.addObserver(self)
         width = settings.strokeWidth
+    }
+
+    override func mouseDidEnter() {
+        hoverTicket.gain()
     }
 
     override func didMove(to position: Point) {

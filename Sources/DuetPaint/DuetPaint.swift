@@ -21,6 +21,8 @@ final class AppDelegate: DesktopDelegate, PaintModelObserver, PaintSettingsObser
     /// The document that last had the keyboard, which the application's menus act on.
     private(set) var activeDocument: DocumentWindow?
     private var untitledCount = 2
+    /// What a tool window gives and a document window spends to become active when the mouse enters it.
+    let hoverTicket = HoverTicket()
 
     /// The size of an image that the Dock makes, with no document to ask the user for one.
     private static let defaultImageSize = ImageSize(width: 640, height: 480)
@@ -182,6 +184,10 @@ final class AppDelegate: DesktopDelegate, PaintModelObserver, PaintSettingsObser
         userSettings.savePosition(position, ofWindow: "document")
     }
 
+    func documentWindowShouldActivateOnHover(_ document: DocumentWindow) -> Bool {
+        hoverTicket.spend()
+    }
+
     func documentWindowDidGainFocus(_ document: DocumentWindow) {
         guard document !== activeDocument else { return }
         activeDocument = document
@@ -219,9 +225,9 @@ final class AppDelegate: DesktopDelegate, PaintModelObserver, PaintSettingsObser
         guard let first = activeDocument else { return }
         Desktop.shared.attach(first)
         let tools: [Window] = [
-            ToolsWindow(settings: settings, userSettings: userSettings, beside: first),
-            ColorsWindow(settings: settings, userSettings: userSettings, beside: first),
-            StrokeWindow(settings: settings, userSettings: userSettings, beside: first),
+            ToolsWindow(settings: settings, userSettings: userSettings, hoverTicket: hoverTicket, beside: first),
+            ColorsWindow(settings: settings, userSettings: userSettings, hoverTicket: hoverTicket, beside: first),
+            StrokeWindow(settings: settings, userSettings: userSettings, hoverTicket: hoverTicket, beside: first),
         ]
         for tool in tools {
             Desktop.shared.attach(tool, in: toolWindows)

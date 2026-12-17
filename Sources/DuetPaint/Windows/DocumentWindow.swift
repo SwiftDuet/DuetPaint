@@ -53,6 +53,8 @@ protocol DocumentWindowDelegate: AnyObject {
     func documentWindow(_ document: DocumentWindow, wantsToShow model: PaintModel)
     /// The user moved the document's window.
     func documentWindow(_ document: DocumentWindow, didMoveTo position: Point)
+    /// The mouse entered the document's window. Returns whether that makes it the active one.
+    func documentWindowShouldActivateOnHover(_ document: DocumentWindow) -> Bool
     /// The document's window became the one that has the keyboard.
     func documentWindowDidGainFocus(_ document: DocumentWindow)
     /// The document's window closed.
@@ -290,10 +292,10 @@ final class DocumentWindow: Window, PaintModelObserver, PaintSettingsObserver {
         }
     }
 
-    /// The window becomes the active one as soon as the mouse is over the image, so that the user can paint without
-    /// clicking it first, and the keyboard shortcuts reach it.
+    /// Coming from a tool window, the mouse makes this window the active one, so that the user can paint without
+    /// clicking it first, and the keyboard shortcuts reach it. Going from document to document doesn't.
     override func mouseDidEnter() {
-        activate()
+        if delegate?.documentWindowShouldActivateOnHover(self) == true { activate() }
     }
 
     override func didGainFocus() {
