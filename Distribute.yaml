@@ -17,6 +17,8 @@ Base:
 
 "Mac: Base":
   MacOSAppBundle:
+    # An Icon Composer file, compiled with Xcode's actool; it wins over Icon on macOS.
+    AppIcon: Artwork/Icon/Icon.icon
     Category: public.app-category.graphics-design
 
 "Windows: Base":
