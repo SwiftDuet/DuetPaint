@@ -73,4 +73,3 @@ Package.resolved
 /.bundlerBuild
 
 .DS_Store
-/Sources/SDBundlerMailbox/AppIdentity.swift

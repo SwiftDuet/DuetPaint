@@ -1,10 +1,13 @@
 # Makes the application's distributables with sd-cli bundle, one for each profile of Distribute.yaml that this workflow
 # names, each on the platform it's for, since Swift doesn't cross-compile, and keeps each as a zip among the run's
-# artifacts, named after the repository, the profile and the version, as in Clicker-Mac-0.1.0-5ee5dffbcaec.zip.
+# artifacts, named after the repository, the profile and the version, as in DuetPaint-Linux-0.1.0-5ee5dffbcaec.zip.
 # On a tag's push, the zips also go in the tag's release on GitHub, which is created if it doesn't exist.
 #
-# The same file serves every sample app: what differs between them, a frontend to compile or a cassette to pack,
-# Scripts/Distribute.py does.
+# The Mac profile isn't here: it's signed and notarised on the maintainer's Mac, whose sd-cli bundle puts it in a disk
+# image with the same kind of name, added to the release by hand.
+#
+# The same file serves every sample app, except for the Mac profile, which DuetPaint's leaves out: what differs between
+# them, a frontend to compile or a cassette to pack, Scripts/Distribute.py does.
 
 name: Distribute
 
@@ -32,8 +35,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - profile: Mac
-            runner: macos-26
           - profile: Windows
             runner: windows-2025
           - profile: Linux
@@ -124,11 +125,6 @@ jobs:
       # the whole directory.
       - name: Leave out the .gitignore
         run: rm -f Distributables/.gitignore
-
-      # ditto keeps the bundle's symbolic links, permissions and extended attributes.
-      - name: Zip the distributable
-        if: runner.os == 'macOS'
-        run: ditto -c -k --sequesterRsrc Distributables "${{ steps.zip.outputs.name }}"
 
       - name: Zip the distributable
         if: runner.os == 'Windows'
