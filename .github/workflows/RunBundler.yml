@@ -1,6 +1,8 @@
 # Makes the application's distributables with sd-cli bundle, one for each profile of Distribute.yaml that this workflow
 # names, each on the platform it's for, since Swift doesn't cross-compile, and keeps each as a zip among the run's
-# artifacts, named after the repository, the profile and the version, as in DuetPaint-Linux-0.1.0-5ee5dffbcaec.zip.
+# artifacts, named after the repository, the profile and the version, as in DuetPaint-Windows-0.1.0-5ee5dffbcaec.zip.
+# Linux has one per processor architecture, made on a runner of that architecture, with it in the name after the
+# profile, as in DuetPaint-Linux-aarch64-0.1.0-5ee5dffbcaec.zip.
 # On a tag's push, once all platforms succeed, a separate job publishes the zips in the tag's GitHub release (creating
 # it if it doesn't exist yet).
 #
@@ -30,7 +32,7 @@ env:
 
 jobs:
   distribute:
-    name: ${{ matrix.profile }}
+    name: ${{ matrix.profile }}${{ matrix.arch && format(' {0}', matrix.arch) || '' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     strategy:
@@ -40,7 +42,11 @@ jobs:
           - profile: Windows
             runner: windows-2025
           - profile: Linux
+            arch: x86_64
             runner: ubuntu-24.04
+          - profile: Linux
+            arch: aarch64
+            runner: ubuntu-24.04-arm
     defaults:
       run:
         shell: bash
@@ -78,8 +84,8 @@ jobs:
 
       # sd-cli bundle needs ImageMagick 7, which makes the icons on Windows and Linux; Ubuntu 24.04's package is 6.
       # The AppImage runs without FUSE, which GitHub-hosted runners don't have.
-      - name: Install ImageMagick (Linux)
-        if: runner.os == 'Linux'
+      - name: Install ImageMagick (Linux x86_64)
+        if: runner.os == 'Linux' && runner.arch == 'X64'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -88,6 +94,17 @@ jobs:
           chmod +x "$RUNNER_TOOL_CACHE/magick/magick"
           echo "$RUNNER_TOOL_CACHE/magick" >> "$GITHUB_PATH"
           echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
+
+      # ImageMagick publishes its AppImage only for x86_64, so on ARM it's Ubuntu's ImageMagick 6, with a magick that
+      # runs its convert: sd-cli bundle looks for magick on the PATH, and only resizes PNGs with options that 6 knows.
+      - name: Install ImageMagick (Linux aarch64)
+        if: runner.os == 'Linux' && runner.arch == 'ARM64'
+        run: |
+          sudo apt-get install -y --no-install-recommends imagemagick zip
+          mkdir -p "$RUNNER_TOOL_CACHE/magick"
+          printf '#!/bin/sh\nexec convert "$@"\n' > "$RUNNER_TOOL_CACHE/magick/magick"
+          chmod +x "$RUNNER_TOOL_CACHE/magick/magick"
+          echo "$RUNNER_TOOL_CACHE/magick" >> "$GITHUB_PATH"
 
       - name: Install ImageMagick (Windows)
         if: runner.os == 'Windows'
@@ -127,10 +144,11 @@ jobs:
         env:
           REPO: ${{ github.event.repository.name }}
           PROFILE: ${{ matrix.profile }}
+          ARCH: ${{ matrix.arch }}
         run: |
           tag="$(git describe --tags --abbrev=0 2>/dev/null || echo 0.0.0)"
           commit="$(git rev-parse --short=12 HEAD)"
-          echo "name=${REPO}-${PROFILE}-${tag#[vV]}-${commit}.zip" >> "$GITHUB_OUTPUT"
+          echo "name=${REPO}-${PROFILE}${ARCH:+-$ARCH}-${tag#[vV]}-${commit}.zip" >> "$GITHUB_OUTPUT"
 
       # The .gitignore that keeps Distributables empty in git isn't part of the distributable.
       - name: Zip the distributable (Windows)
