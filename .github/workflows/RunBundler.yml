@@ -9,11 +9,10 @@
 # The same file serves every sample app, except for the Mac profile, which DuetPaint's leaves out: what differs between
 # them, a frontend to compile or a cassette to pack, Scripts/Distribute.py does.
 
-name: Distribute
+name: RunBundler
 
 on:
   push:
-    branches: [main]
     tags: ["*"]
   pull_request:
   workflow_dispatch:
