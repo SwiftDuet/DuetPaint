@@ -1,8 +1,9 @@
 # The profiles of sd-cli bundle, which makes DuetPaint's distributables, with Scripts/Distribute.py or with:
 #
-#     swift run sd-cli bundle -p Mac -o Distributables      # on macOS
-#     swift run sd-cli bundle -p Windows -o Distributables  # on Windows
-#     swift run sd-cli bundle -p Linux -o Distributables    # on Linux
+#     swift run sd-cli bundle -p Mac -o Distributables          # on macOS
+#     swift run sd-cli bundle -p MacInternal -o Distributables  # on macOS, for this Mac only
+#     swift run sd-cli bundle -p Windows -o Distributables      # on Windows
+#     swift run sd-cli bundle -p Linux -o Distributables        # on Linux
 #
 # Base is virtual: it has no format, and only gives the others what they share.
 
@@ -15,11 +16,28 @@ Base:
   # A PNG of 256 by 256 pixels, smaller than the 1024 by 1024 that sd-cli bundle asks for.
   Icon: Artwork/Icon/Icon.png
 
-"Mac: Base":
+# Only the application bundle, with the ad-hoc signature that the linker gives it, which runs on the Mac it was made on.
+"MacInternal: Base":
   MacOSAppBundle:
     # An Icon Composer file, compiled with Xcode's actool; it wins over Icon on macOS.
     AppIcon: Artwork/Icon/Icon.icon
     Category: public.app-category.graphics-design
+
+# Made on the maintainer's Mac, not by the CI: signed with a Developer ID certificate, notarised and stapled, in a disk
+# image, itself signed, notarised and stapled, named as Distribute.yml names the others' zips, for adding it to a
+# release by hand. Two environment variables give what belongs to the maintainer's Mac:
+#
+#     DEVELOPER_ID_APPLICATION  the certificate in the keychain, as in "Developer ID Application: Name (TEAMID)"
+#     NOTARYTOOL_PROFILE        the profile that xcrun notarytool store-credentials made
+"Mac: MacInternal":
+  MacOSAppBundle:
+    Distribution: DeveloperID
+    Signature:
+      Identity: ($DEVELOPER_ID_APPLICATION)
+    Notarization:
+      KeychainProfile: ($NOTARYTOOL_PROFILE)
+    DiskImage:
+      FileName: DuetPaint-Mac-#GitTag-#GitCommit.dmg
 
 "Windows: Base":
   WindowsExeFolder:
