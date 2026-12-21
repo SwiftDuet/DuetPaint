@@ -186,12 +186,14 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Each artifact is a zip uploaded as it is, which download-artifact would extract: kept as the zip it is.
       - name: Download zips
         uses: actions/download-artifact@v8
         with:
           pattern: "*.zip"
           path: release-assets
           merge-multiple: true
+          skip-decompress: true
 
       - name: Publish zips to the tag's release
         env:
