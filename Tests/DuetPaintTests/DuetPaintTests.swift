@@ -571,6 +571,33 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
         #expect(delegate.documents.count == 2)
         #expect(delegate.documents[0].model.settings === delegate.documents[1].model.settings)
     }
+
+    @Test func theFilesOfTheLaunchReplaceTheNewImageAndOpenOnce() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let first = directory.appendingPathComponent("first.dpaint")
+        let second = directory.appendingPathComponent("second.dpaint")
+        try ImageFile.encode(Bitmap(width: 20, height: 10)).write(to: first)
+        try ImageFile.encode(Bitmap(width: 30, height: 10)).write(to: second)
+
+        let delegate = AppDelegate(userSettings: memoryOnly())
+        delegate.open(urls: [first, second, first])
+        #expect(delegate.documents.map(\.model.fileURL) == [first, second])
+        #expect(delegate.documents.map(\.model.bitmap.width) == [20, 30])
+        #expect(delegate.activeDocument === delegate.documents[1])
+    }
+
+    @Test func aFileThatIsNotAnImageLeavesTheNewImage() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).dpaint")
+        try Data([1]).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let delegate = AppDelegate(userSettings: memoryOnly())
+        delegate.open(urls: [file])
+        #expect(delegate.documents.count == 1)
+        #expect(delegate.documents[0].model.isPristine)
+        #expect(delegate.documents[0].notice.contains("is not a DuetPaint image"))
+    }
 }
 
 @MainActor

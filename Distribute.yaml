@@ -15,6 +15,13 @@ Base:
   Copyright: © 2026 Rui Nelson Carneiro
   # A PNG of 256 by 256 pixels, smaller than the 1024 by 1024 that sd-cli bundle asks for.
   Icon: Artwork/Icon/Icon.png
+  # DuetPaint's own format, which a double click opens.
+  DocumentTypes:
+    - Name: DuetPaint Image
+      Extensions: [dpaint]
+      UTI: org.swiftduet.duetpaint.image
+      MIMEType: application/x-duetpaint
+      Declaration: Exported
   # For a smaller application: the compiler optimises for size rather than speed, the linker strips the code that
   # nothing uses, and the binaries are built without debug information, stripped on macOS and Linux, and with no symbol
   # files beside them. A release build dead-strips by default, but the profile says so rather than count on it.

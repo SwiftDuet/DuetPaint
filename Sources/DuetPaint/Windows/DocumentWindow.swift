@@ -229,9 +229,14 @@ final class DocumentWindow: Window, PaintModelObserver, PaintSettingsObserver {
                     delegate?.documentWindow(self, wantsToShow: opened)
                 }
             } catch {
-                notice = "Could not open \(url.lastPathComponent): \(Self.describe(error))"
+                showFailure(error, toOpen: url)
             }
         }
+    }
+
+    /// Tells the user why a file couldn't be opened.
+    func showFailure(_ error: any Error, toOpen url: URL) {
+        notice = "Could not open \(url.lastPathComponent): \(Self.describe(error))"
     }
 
     /// The File menu's Save: saves the image in its file, or asks for one if it has none.

@@ -1,3 +1,5 @@
+import Foundation
+import SDBundlerMailbox
 import SwiftDuet
 
 /// Creates the windows of the documents and of the tools, and gives the application its menus.
@@ -21,6 +23,8 @@ final class AppDelegate: DesktopDelegate, PaintModelObserver, PaintSettingsObser
     /// The document that last had the keyboard, which the application's menus act on.
     private(set) var activeDocument: DocumentWindow?
     private var untitledCount = 2
+    /// Whether the documents' windows can be attached: the files of the launch are opened before it finishes.
+    private var hasLaunched = false
     /// What a tool window gives and a document window spends to become active when the mouse enters it.
     let hoverTicket = HoverTicket()
 
@@ -131,15 +135,43 @@ final class AppDelegate: DesktopDelegate, PaintModelObserver, PaintSettingsObser
         return "untitled \(untitledCount)"
     }
 
-    /// Opens a window for a document, cascaded from the others.
+    /// Opens a window for a document, cascaded from the others; before the launch finishes, it's opened then.
     private func show(_ model: PaintModel) {
         let document = DocumentWindow(model: model, position: documents.isEmpty ? .top : .cascade)
         document.delegate = self
         document.model.addObserver(self)
         documents.append(document)
         activeDocument = document
+        guard hasLaunched else { return }
         Desktop.shared.attach(document)
         Desktop.shared.updateMenuBar()
+    }
+
+    /// On Windows and Linux, an image opened while DuetPaint runs opens in the instance that runs, as on macOS.
+    let isSingleInstance = true
+
+    /// Opens the images that the system asks for, such as those double-clicked. One that's already open comes to the
+    /// front, and a new image that nothing has changed is replaced, as with Open.
+    func open(urls: [URL]) {
+        for url in urls where url.isFileURL {
+            if let document = documents.first(where: { $0.model.fileURL == url }) {
+                if document.isAttached { document.activate() }
+                continue
+            }
+            do {
+                if let document = activeDocument, document.model.isPristine {
+                    try document.model.load(from: url)
+                    if document.isAttached { document.activate() }
+                } else {
+                    let model = PaintModel(settings: settings)
+                    try model.load(from: url)
+                    show(model)
+                }
+            } catch {
+                if activeDocument == nil { newDocument(Self.defaultImageSize) }
+                activeDocument?.showFailure(error, toOpen: url)
+            }
+        }
     }
 
     private func newDocument(_ size: ImageSize) {
@@ -222,8 +254,11 @@ final class AppDelegate: DesktopDelegate, PaintModelObserver, PaintSettingsObser
 
     func didFinishLaunching() {
         // The first document goes first: the tool windows are placed beside it.
-        guard let first = activeDocument else { return }
-        Desktop.shared.attach(first)
+        hasLaunched = true
+        guard let first = documents.first else { return }
+        for document in documents {
+            Desktop.shared.attach(document)
+        }
         let tools: [Window] = [
             ToolsWindow(settings: settings, userSettings: userSettings, hoverTicket: hoverTicket, beside: first),
             ColorsWindow(settings: settings, userSettings: userSettings, hoverTicket: hoverTicket, beside: first),
@@ -241,6 +276,8 @@ struct DuetPaint {
     static func main() {
         // First, so that the delegate finds the settings of the last launch.
         Desktop.shared.userSettings = .duetPaint()
+        Desktop.shared.applicationID = AppIdentity.appID
+        Desktop.shared.documentTypes = AppIdentity.documentTypes.map(DocumentType.init)
         Desktop.shared.delegate = AppDelegate()
         Desktop.shared.run()
     }
