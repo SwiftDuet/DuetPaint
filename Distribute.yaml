@@ -22,6 +22,13 @@ Base:
       UTI: org.swiftduet.duetpaint.image
       MIMEType: application/x-duetpaint
       Declaration: Exported
+      # The whole drawing, page included, for Windows and Linux.
+      Icon: Artwork/Document/Document.png
+      # What macOS draws on a page of its own.
+      MacOSIcon:
+        Background: Artwork/Document/Background.png
+        Image: Artwork/Document/Image.png
+        Text: Paint
   # For a smaller application: the compiler optimises for size rather than speed, the linker strips the code that
   # nothing uses, and the binaries are built without debug information, stripped on macOS and Linux, and with no symbol
   # files beside them. A release build dead-strips by default, but the profile says so rather than count on it.

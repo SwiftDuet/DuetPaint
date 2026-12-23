@@ -13,7 +13,7 @@ public struct AppIdentity: Sendable {
     /// The application's name, as people see it.
     public static let name = "DuetPaint"
     /// The whole version.
-    public static let version = "1.1.0-cb1e0c2fc229"
+    public static let version = "1.1.0-94a2ea3e6175"
     /// The version's three numbers, `X.Y.Z`.
     public static let numericVersion = "1.1.0"
     /// The build number, or `nil`.
@@ -23,8 +23,13 @@ public struct AppIdentity: Sendable {
     /// The schemes of the URLs that the application opens, for `Desktop.shared.urlSchemes`.
     public static let urlSchemes: [String] = []
     /// The types of the documents that the application opens, for `Desktop.shared.documentTypes`.
-    public static let documentTypes: [(name: String, extensions: [String], mimeType: String?)] = [
-        (name: "DuetPaint Image", extensions: ["dpaint"], mimeType: "application/x-duetpaint"),
+    public static let documentTypes: [(name: String, extensions: [String], mimeType: String?, iconID: UInt16?)] = [
+        (
+            name: "DuetPaint Image",
+            extensions: ["dpaint"],
+            mimeType: "application/x-duetpaint",
+            iconID: 101
+        ),
     ]
     /// The profile that made the distributable.
     public static let profile = "MacInternal"

@@ -11,6 +11,7 @@ README.md
 Package.swift
 Distribute.yaml                  the profiles of sd-cli bundle, for macOS, Windows and Linux
 Artwork/Icon/Icon.png            the application's icon
+Artwork/Document/                the icons of its documents
 Distributables/                  where sd-cli bundle puts what it makes (not committed)
 .github/workflows/Distribute.yml CI: makes the distributables of the Windows and Linux profiles, as zips
 Documentation/
