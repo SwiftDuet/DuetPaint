@@ -1,16 +1,21 @@
 # Makes the application's distributables with sd-cli bundle, one for each profile of Distribute.yaml that this workflow
-# names, each on the platform it's for, since Swift doesn't cross-compile, and keeps each as a zip among the run's
-# artifacts, named after the repository, the profile and the version, as in DuetPaint-Windows-0.1.0-5ee5dffbcaec.zip.
-# Linux has one per processor architecture, made on a runner of that architecture, with it in the name after the
-# profile, as in DuetPaint-Linux-aarch64-0.1.0-5ee5dffbcaec.zip.
-# On a tag's push, once all platforms succeed, a separate job publishes the zips in the tag's GitHub release (creating
-# it if it doesn't exist yet).
+# names, each on the platform it's for, since Swift doesn't cross-compile, and keeps them among the run's artifacts:
+#
+# - Windows: a zip per processor architecture, both made by sd-cli bundle on the same runner and named by the profile,
+#   as in DuetPaint-Windows-0.1.0-5ee5dffbcaec-arm64.zip.
+# - Linux and LinuxFlatpak: a zip of the folder, and a Flatpak, per processor architecture, each made on a runner of that
+#   architecture and named here, as in DuetPaint-Linux-aarch64-0.1.0-5ee5dffbcaec.zip and
+#   DuetPaint-LinuxFlatpak-aarch64-0.1.0-5ee5dffbcaec.flatpak. sd-cli bundle makes no zips on Linux, only tars.
+#
+# On a tag's push, once all platforms succeed, a separate job publishes them in the tag's GitHub release (creating it if
+# it doesn't exist yet).
 #
 # The Mac profile isn't here: it's signed and notarised on the maintainer's Mac, whose sd-cli bundle puts it in a disk
 # image with the same kind of name, added to the release by hand.
 #
-# The same file serves every sample app, except for the Mac profile, which DuetPaint's leaves out: what differs between
-# them, a frontend to compile or a cassette to pack, Scripts/Distribute.py does.
+# The other sample apps have a similar file, with the Mac profile, and without the Flatpak and the zips that sd-cli
+# bundle makes: what differs in how each is built, a frontend to compile or a cassette to pack, Scripts/Distribute.py
+# does.
 
 name: RunBundler
 
@@ -47,6 +52,12 @@ jobs:
           - profile: Linux
             arch: aarch64
             runner: ubuntu-24.04-arm
+          - profile: LinuxFlatpak
+            arch: x86_64
+            runner: ubuntu-24.04
+          - profile: LinuxFlatpak
+            arch: aarch64
+            runner: ubuntu-24.04-arm
     defaults:
       run:
         shell: bash
@@ -81,6 +92,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev
+
+      # The runtime's version is the default of Flatpak's RuntimeVersion in sd-cli bundle. Ubuntu 24.04 doesn't let
+      # programs make the unprivileged user namespaces in which flatpak-builder builds, unless this setting is off.
+      - name: Install Flatpak and GNOME's runtime
+        if: matrix.profile == 'LinuxFlatpak'
+        run: |
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install -y --noninteractive flathub org.gnome.Platform//51 org.gnome.Sdk//51
 
       # sd-cli bundle needs ImageMagick 7, which makes the icons on Windows and Linux; Ubuntu 24.04's package is 6.
       # The AppImage runs without FUSE, which GitHub-hosted runners don't have.
@@ -139,8 +160,9 @@ jobs:
           PROFILE: ${{ matrix.profile }}
         run: python Scripts/Distribute.py "$PROFILE"
 
-      - name: Name the zip
-        id: zip
+      - name: Name the file (Linux)
+        if: runner.os == 'Linux'
+        id: file
         env:
           REPO: ${{ github.event.repository.name }}
           PROFILE: ${{ matrix.profile }}
@@ -148,32 +170,47 @@ jobs:
         run: |
           tag="$(git describe --tags --abbrev=0 2>/dev/null || echo 0.0.0)"
           commit="$(git rev-parse --short=12 HEAD)"
-          echo "name=${REPO}-${PROFILE}${ARCH:+-$ARCH}-${tag#[vV]}-${commit}.zip" >> "$GITHUB_OUTPUT"
+          echo "name=${REPO}-${PROFILE}-${ARCH}-${tag#[vV]}-${commit}" >> "$GITHUB_OUTPUT"
 
-      # The .gitignore that keeps Distributables empty in git isn't part of the distributable.
-      - name: Zip the distributable (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          ZIP_NAME: ${{ steps.zip.outputs.name }}
-        run: |
-          Remove-Item -Force -ErrorAction SilentlyContinue Distributables/.gitignore
-          Compress-Archive -Path Distributables/* -DestinationPath "$env:ZIP_NAME" -Force
-
-      # zip keeps the executable's permission, and -y the symbolic links.
+      # zip keeps the executable's permission, and -y the symbolic links. The .gitignore that keeps Distributables empty
+      # in git isn't part of the distributable.
       - name: Zip the distributable (Linux)
-        if: runner.os == 'Linux'
+        if: matrix.profile == 'Linux'
         env:
-          ZIP_NAME: ${{ steps.zip.outputs.name }}
+          NAME: ${{ steps.file.outputs.name }}
         run: |
           rm -f Distributables/.gitignore
-          cd Distributables && zip -q -r -y "../$ZIP_NAME" .
+          cd Distributables && zip -q -r -y "../$NAME.zip" .
 
-      # Uploaded as it is, not zipped again, so the artifact is the zip itself, with its name.
-      - name: Upload the zip
+      - name: Rename the Flatpak
+        if: matrix.profile == 'LinuxFlatpak'
+        env:
+          NAME: ${{ steps.file.outputs.name }}
+        run: mv Distributables/*.flatpak "$NAME.flatpak"
+
+      # Uploaded as they are, not zipped again, so each artifact is the file itself, with its name. That takes a single
+      # file, so each of Windows's zips has a step.
+      - name: Upload the file (Linux)
+        if: runner.os == 'Linux'
         uses: actions/upload-artifact@v7
         with:
-          path: ${{ steps.zip.outputs.name }}
+          path: ${{ steps.file.outputs.name }}.${{ matrix.profile == 'LinuxFlatpak' && 'flatpak' || 'zip' }}
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload the x86_64 zip (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          path: Distributables/*-x86_64.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload the ARM64 zip (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          path: Distributables/*-arm64.zip
           archive: false
           if-no-files-found: error
 
@@ -186,16 +223,15 @@ jobs:
     permissions:
       contents: write
     steps:
-      # Each artifact is a zip uploaded as it is, which download-artifact would extract: kept as the zip it is.
-      - name: Download zips
+      # Each artifact is a file uploaded as it is, of which download-artifact would extract the zips: kept as they are.
+      - name: Download the files
         uses: actions/download-artifact@v8
         with:
-          pattern: "*.zip"
           path: release-assets
           merge-multiple: true
           skip-decompress: true
 
-      - name: Publish zips to the tag's release
+      - name: Publish the files to the tag's release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -204,4 +240,4 @@ jobs:
           if ! gh release view "$TAG" > /dev/null 2>&1; then
             gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
           fi
-          gh release upload "$TAG" release-assets/*.zip --clobber
+          gh release upload "$TAG" release-assets/* --clobber

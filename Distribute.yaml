@@ -4,6 +4,7 @@
 #     swift run sd-cli bundle -p MacInternal -o Distributables  # on macOS, for this Mac only
 #     swift run sd-cli bundle -p Windows -o Distributables      # on Windows
 #     swift run sd-cli bundle -p Linux -o Distributables        # on Linux
+#     swift run sd-cli bundle -p LinuxFlatpak -o Distributables # on Linux, with flatpak-builder
 #
 # Base is virtual: it has no format, and only gives the others what they share.
 
@@ -44,7 +45,7 @@ Base:
     Category: public.app-category.graphics-design
 
 # Made on the maintainer's Mac, not by the CI: signed with a Developer ID certificate, notarised and stapled, in a disk
-# image, itself signed, notarised and stapled, named as Distribute.yml names the others' zips, for adding it to a
+# image, itself signed, notarised and stapled, named much as RunBundler.yml names the others, for adding it to a
 # release by hand. Two environment variables give what belongs to the maintainer's Mac:
 #
 #     DEVELOPER_ID_APPLICATION  the certificate in the keychain, as in "Developer ID Application: Name (TEAMID)"
@@ -62,14 +63,27 @@ Base:
 # Swift's runtime linked into the executable, instead of its DLLs copied beside it: DuetPaint has no dynamic library of
 # its own that would need a copy of it. The executable still imports the Visual C++ runtime's DLLs, which Windows must
 # have. Identical code and constants are folded into one.
+#
+# It makes a zip for each architecture, from a PC of either, with the architecture before the extension, as in
+# DuetPaint-Windows-1.1.0-655c5cbd1e2f-arm64.zip.
 "Windows: Base":
   WindowsBuilding:
     ICF: true
   WindowsExeFolder:
+    Architectures: [x86_64, arm64]
     Packaging: static
+    ZipArchive:
+      FileName: DuetPaint-Windows-#GitTag-#GitCommit.zip
 
 # Swift's libraries linked into the executable, instead of copied beside it.
 "Linux: Base":
   LinuxElfFolder:
     Packaging: static
     Categories: [Graphics]
+
+# The same application in a Flatpak, a single file for the architecture of the computer that makes it. It needs no
+# permissions: files are opened, saved and printed through the desktop's portals.
+"LinuxFlatpak: Linux":
+  LinuxElfFolder:
+    Flatpak:
+      FileName: DuetPaint.flatpak
