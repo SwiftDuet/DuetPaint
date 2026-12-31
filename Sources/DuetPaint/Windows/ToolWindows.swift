@@ -48,15 +48,15 @@ final class ToolsWindow: Window, PaintSettingsObserver {
     }
 }
 
-/// Controller of the window with the colours.
+/// Controller of the window with the colors.
 @Exposed("/FrontendSource/src/bridge/ColorsWindow.ts")
 final class ColorsWindow: Window, PaintSettingsObserver {
-    /// The colours to choose from, as `#rrggbb`.
+    /// The colors to choose from, as `#rrggbb`.
     @Tell var palette: [String] = Palette.colors.map(\.hex)
-    /// The primary colour, of the left button: what paints, the border of a shape without a fill, and the fill of one
+    /// The primary color, of the left button: what paints, the border of a shape without a fill, and the fill of one
     /// with.
     @Tell var primary: String = RGB.black.hex
-    /// The secondary colour, of the right button: the border of a filled shape, what the eraser leaves, and what a
+    /// The secondary color, of the right button: the border of a filled shape, what the eraser leaves, and what a
     /// selection treats as transparent when it is copied or moved.
     @Tell var secondary: String = RGB.white.hex
 
@@ -65,7 +65,7 @@ final class ColorsWindow: Window, PaintSettingsObserver {
     private let userSettings: UserSettings
     private let hoverTicket: HoverTicket
 
-    /// The page with the colours.
+    /// The page with the colors.
     override var page: any Page {
         LocalPage(index: Bundle.module.url(forResource: "colors", withExtension: "html", subdirectory: "Frontend")!)
     }

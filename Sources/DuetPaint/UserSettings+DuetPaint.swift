@@ -1,6 +1,6 @@
 import SwiftDuet
 
-/// What DuetPaint keeps between launches in the user's settings: the tool, the two colours and where each window was.
+/// What DuetPaint keeps between launches in the user's settings: the tool, the two colors and where each window was.
 ///
 /// The application configures ``Desktop/userSettings`` when it starts, with ``duetPaint()``, and the
 /// ``AppDelegate`` reads and writes them through these methods. Each value has a key of its own:
@@ -8,7 +8,7 @@ import SwiftDuet
 /// | Key | Value |
 /// |---|---|
 /// | `tool` | The tool's name, such as `"brush"`. |
-/// | `primaryColor`, `secondaryColor` | The colour as `#rrggbb`. |
+/// | `primaryColor`, `secondaryColor` | The color as `#rrggbb`. |
 /// | `documentWindow.x`, `documentWindow.y`, … | Where the window's top-left corner was, a `Double` each. |
 ///
 /// A value that isn't there, or isn't valid, leaves what it would have changed as it was.
@@ -24,9 +24,9 @@ extension UserSettings {
         )
     }
 
-    // MARK: Tool and colours
+    // MARK: Tool and colors
 
-    /// Changes the tool and the colours to those saved.
+    /// Changes the tool and the colors to those saved.
     func restore(_ settings: PaintSettings) {
         if let tool = self["tool"]?.string.flatMap(Tool.init(rawValue:)) {
             settings.selectTool(tool)
@@ -39,7 +39,7 @@ extension UserSettings {
         }
     }
 
-    /// Saves the tool or the colours, if they changed.
+    /// Saves the tool or the colors, if they changed.
     func save(_ settings: PaintSettings, changes: PaintSettings.Changes) {
         if changes.contains(.tool) {
             self["tool"] = .string(settings.tool.rawValue)

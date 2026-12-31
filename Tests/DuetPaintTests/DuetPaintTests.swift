@@ -186,7 +186,7 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
         #expect(model.bitmap == before)
     }
 
-    @Test func altMovesThePixelsAndLeavesTheSecondaryColourBehind() {
+    @Test func altMovesThePixelsAndLeavesTheSecondaryColorBehind() {
         let model = PaintModel(width: 60, height: 60)
         model.settings.selectPrimary(red)
         model.settings.selectTool(.filledRectangle)
@@ -300,7 +300,7 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
 }
 
 @Suite struct PaletteTests {
-    @Test func hasSixtyFourDistinctColours() {
+    @Test func hasSixtyFourDistinctColors() {
         #expect(Palette.colors.count == 64)
         #expect(Set(Palette.colors).count == 64)
         #expect(Palette.colors.contains(.black))
@@ -390,7 +390,7 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
 }
 
 @MainActor
-@Suite struct ColoursAndDocumentsTests {
+@Suite struct ColorsAndDocumentsTests {
     @Test func aFilledShapeHasThePrimaryInsideAndTheSecondaryBorder() {
         let model = PaintModel(width: 60, height: 60)
         model.settings.selectPrimary(red)
@@ -424,7 +424,7 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
         }
     }
 
-    @Test func anOutlineHasOnlyThePrimaryColour() {
+    @Test func anOutlineHasOnlyThePrimaryColor() {
         for tool in [Tool.rectangle, .roundedRectangle, .oval] {
             let model = PaintModel(width: 60, height: 60)
             model.settings.selectPrimary(red)
@@ -438,7 +438,7 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
         }
     }
 
-    @Test func aFreeformOutlineAndAPolygonHaveThePrimaryColour() {
+    @Test func aFreeformOutlineAndAPolygonHaveThePrimaryColor() {
         let freeform = PaintModel(width: 60, height: 60)
         freeform.settings.selectPrimary(red)
         freeform.settings.selectSecondary(blue)
@@ -461,7 +461,7 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
         #expect(!(0 ..< 60).contains { x in (0 ..< 60).contains { polygon.bitmap[x, $0] == blue } })
     }
 
-    @Test func theRightButtonSwapsTheColours() {
+    @Test func theRightButtonSwapsTheColors() {
         let model = PaintModel(width: 60, height: 60)
         model.settings.selectPrimary(red)
         model.settings.selectSecondary(blue)
@@ -481,7 +481,7 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
         #expect(model.bitmap[20, 30] == red)
     }
 
-    @Test func theEraserLeavesTheSecondaryColour() {
+    @Test func theEraserLeavesTheSecondaryColor() {
         let model = PaintModel(width: 40, height: 40)
         model.settings.selectSecondary(blue)
         model.settings.selectTool(.eraser)
@@ -489,7 +489,7 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
         #expect(model.bitmap[20, 20] == blue)
     }
 
-    @Test func theSecondaryColourIsTransparentWhenCopying() {
+    @Test func theSecondaryColorIsTransparentWhenCopying() {
         let model = PaintModel(width: 60, height: 60)
         model.settings.selectPrimary(red)
         model.settings.selectTool(.filledRectangle)
@@ -506,7 +506,7 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
         #expect(model.bitmap[15, 15] == blue)
     }
 
-    @Test func movingASelectionFillsItsPlaceWithTheSecondaryColour() {
+    @Test func movingASelectionFillsItsPlaceWithTheSecondaryColor() {
         let model = PaintModel(width: 60, height: 60)
         model.settings.selectPrimary(red)
         model.settings.selectSecondary(blue)
@@ -519,7 +519,7 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
         #expect(model.bitmap[45, 15] == red)
     }
 
-    @Test func clearingASelectionUsesTheSecondaryColour() {
+    @Test func clearingASelectionUsesTheSecondaryColor() {
         let model = PaintModel(width: 40, height: 40)
         model.settings.selectSecondary(blue)
         model.settings.selectTool(.select)
@@ -602,7 +602,7 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
 
 @MainActor
 @Suite struct UserSettingsTests {
-    @Test func theToolAndTheColoursAreSavedAndRestored() {
+    @Test func theToolAndTheColorsAreSavedAndRestored() {
         let userSettings = memoryOnly()
         let delegate = AppDelegate(userSettings: userSettings)
         delegate.settings.selectTool(.filledOval)
@@ -748,7 +748,7 @@ private func gesture(_ model: PaintModel, _ points: [(Int, Int)], modifiers: Mod
     @Test func theImageFillsAnA4PageWithinItsMargins() {
         let portrait = text(of: ImagePDF.document(of: Bitmap(width: 100, height: 200)))
         #expect(portrait.contains("/MediaBox [0 0 595 842]"))
-        // 757 points of height allow 378.5 of width, centred.
+        // 757 points of height allow 378.5 of width, centered.
         #expect(portrait.contains("q 378.5 0 0 757 108.25 42.5 cm /Image Do Q"))
 
         let landscape = text(of: ImagePDF.document(of: Bitmap(width: 200, height: 100)))

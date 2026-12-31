@@ -100,7 +100,7 @@ export const CanvasView = memo(function CanvasView(props: Props) {
   }
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    // The left button paints with the primary colour and the right one, or Control with the left, with the secondary.
+    // The left button paints with the primary color and the right one, or Control with the left, with the secondary.
     if (event.button !== 0 && event.button !== 2) return
     event.currentTarget.setPointerCapture(event.pointerId)
     if (tool === "hand") {

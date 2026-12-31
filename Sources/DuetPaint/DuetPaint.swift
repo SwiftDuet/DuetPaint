@@ -4,7 +4,7 @@ import SwiftDuet
 
 /// Creates the windows of the documents and of the tools, and gives the application its menus.
 ///
-/// Each document has a window and a ``PaintModel`` of its own. The tool, colours and stroke windows are single, and
+/// Each document has a window and a ``PaintModel`` of its own. The tool, colors and stroke windows are single, and
 /// change the ``PaintSettings`` that all documents use.
 ///
 /// Each document's window has the menus, whose actions are for that document, and the application has them for the
@@ -13,11 +13,11 @@ import SwiftDuet
 /// Closing the last document ends the application on Windows, and the tool windows close with it. On macOS it stays,
 /// as the system's applications do, with the tool windows and a menu bar that can only open a document.
 ///
-/// The tool, the colours and where the windows were are kept in the user's settings, for the next launch.
+/// The tool, the colors and where the windows were are kept in the user's settings, for the next launch.
 @MainActor
 final class AppDelegate: DesktopDelegate, PaintModelObserver, PaintSettingsObserver, DocumentWindowDelegate {
     let settings = PaintSettings()
-    /// Where the tool, the colours and the windows' positions are kept between launches.
+    /// Where the tool, the colors and the windows' positions are kept between launches.
     let userSettings: UserSettings
     private(set) var documents: [DocumentWindow] = []
     /// The document that last had the keyboard, which the application's menus act on.
@@ -31,7 +31,7 @@ final class AppDelegate: DesktopDelegate, PaintModelObserver, PaintSettingsObser
     /// The size of an image that the Dock makes, with no document to ask the user for one.
     private static let defaultImageSize = ImageSize(width: 640, height: 480)
 
-    /// - Parameter userSettings: Where the tool, the colours and the windows' positions are kept between launches;
+    /// - Parameter userSettings: Where the tool, the colors and the windows' positions are kept between launches;
     ///   the application's, which must be configured first, by default.
     init(userSettings: UserSettings = Desktop.shared.userSettings) {
         #if os(macOS)
@@ -242,7 +242,7 @@ final class AppDelegate: DesktopDelegate, PaintModelObserver, PaintSettingsObser
         }
     }
 
-    /// Reads the application's menus again when the tool or the stroke change, and saves the tool and the colours.
+    /// Reads the application's menus again when the tool or the stroke change, and saves the tool and the colors.
     func paintSettings(_ settings: PaintSettings, didChange changes: PaintSettings.Changes) {
         if !changes.isDisjoint(with: [.tool, .strokeWidth]) { Desktop.shared.updateMenuBar() }
         userSettings.save(settings, changes: changes)

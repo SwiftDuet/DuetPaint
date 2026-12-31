@@ -8,7 +8,7 @@ enum BrushShape: Sendable {
 
 /// A pen: a shape of pixels, stamped along a path. Rows are kept as spans so that stamping is fast.
 struct Brush: Sendable {
-    /// One row of the stamp: `dy` rows below the centre, from `dx0` to `dx1` (included) either side of it.
+    /// One row of the stamp: `dy` rows below the center, from `dx0` to `dx1` (included) either side of it.
     struct Span: Sendable {
         var dy: Int
         var dx0: Int
@@ -18,7 +18,7 @@ struct Brush: Sendable {
     let size: Int
     let spans: [Span]
 
-    /// How far the stamp reaches from its centre in any direction; enough to size a dirty rectangle.
+    /// How far the stamp reaches from its center in any direction; enough to size a dirty rectangle.
     var reach: Int { size }
 
     init(size: Int, shape: BrushShape) {
@@ -63,7 +63,7 @@ extension Bitmap {
         return rect
     }
 
-    /// Stamps the brush with its centre at a pixel.
+    /// Stamps the brush with its center at a pixel.
     @discardableResult
     mutating func stamp(_ brush: Brush, at point: IntPoint, color: RGB) -> IntRect {
         for span in brush.spans {
@@ -116,7 +116,7 @@ extension Bitmap {
         return touched
     }
 
-    /// Fills the inside of a polygon (even-odd rule). A pixel is inside if its centre is.
+    /// Fills the inside of a polygon (even-odd rule). A pixel is inside if its center is.
     @discardableResult
     mutating func fillPolygon(_ points: [DoublePoint], color: RGB) -> IntRect {
         guard points.count >= 3 else { return .zero }
@@ -150,7 +150,7 @@ extension Bitmap {
         return touched
     }
 
-    /// Replaces the region of connected pixels that have the colour of the pixel at `start` with `color`.
+    /// Replaces the region of connected pixels that have the color of the pixel at `start` with `color`.
     @discardableResult
     mutating func floodFill(from start: IntPoint, color: RGB) -> IntRect {
         guard contains(x: start.x, y: start.y) else { return .zero }

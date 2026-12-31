@@ -26,7 +26,7 @@ extension PaintModelObserver {
 /// The model of one document: the image, its selection and history, and the rules of painting. It knows nothing about
 /// windows or the web.
 ///
-/// The tool, the colours and the width of the stroke aren't the document's: they're the application's
+/// The tool, the colors and the width of the stroke aren't the document's: they're the application's
 /// ``PaintSettings``, shared by every document.
 ///
 /// The page sends what the user does with the mouse as a gesture: ``press(at:modifiers:clickCount:)``, any number of
@@ -45,7 +45,7 @@ final class PaintModel: PaintSettingsObserver {
         static let all: Changes = [.selection, .document, .caret]
     }
 
-    /// The two colours that a gesture paints with, as the button that started it chooses them: the left button's
+    /// The two colors that a gesture paints with, as the button that started it chooses them: the left button's
     /// primary is the primary and the right button's swaps them.
     private struct Ink {
         /// What paints: a line, the border of a shape without a fill, and the fill of one with.
@@ -66,7 +66,7 @@ final class PaintModel: PaintSettingsObserver {
         case frame
         /// The pixels are copied to the new place, and the original stays.
         case copy
-        /// The pixels leave their place, which becomes the secondary colour, and go to the new one.
+        /// The pixels leave their place, which becomes the secondary color, and go to the new one.
         case move
     }
 
@@ -106,7 +106,7 @@ final class PaintModel: PaintSettingsObserver {
         weak var value: (any PaintModelObserver)?
     }
 
-    /// The tool, the colours and the stroke, which every document shares.
+    /// The tool, the colors and the stroke, which every document shares.
     let settings: PaintSettings
     private(set) var bitmap: Bitmap
     private(set) var selection: Selection?
@@ -191,7 +191,7 @@ final class PaintModel: PaintSettingsObserver {
     ///
     /// - Parameters:
     ///   - clickCount: 1 for a click, 2 for the second click of a double click.
-    ///   - secondaryButton: Whether the button is the right one, which paints with the colours swapped.
+    ///   - secondaryButton: Whether the button is the right one, which paints with the colors swapped.
     func press(at point: IntPoint, modifiers: Modifiers, clickCount: Int = 1, secondaryButton: Bool = false) {
         if case .polygon = gesture, tool == .polygon || tool == .filledPolygon {
             addPolygonVertex(point, clickCount: clickCount)
@@ -337,7 +337,7 @@ final class PaintModel: PaintSettingsObserver {
         }
     }
 
-    /// Paints the selection with the secondary colour.
+    /// Paints the selection with the secondary color.
     func clearSelection() {
         guard let selection, gesture == nil else { return }
         beginChange()
@@ -394,7 +394,7 @@ final class PaintModel: PaintSettingsObserver {
         Brush(size: strokeWidth, shape: .round)
     }
 
-    /// The colour of a shape's border: the secondary one around a fill, and the primary one, which paints, when the
+    /// The color of a shape's border: the secondary one around a fill, and the primary one, which paints, when the
     /// shape has none.
     private var borderColor: RGB {
         tool.isFilled ? ink.secondary : ink.primary
@@ -434,8 +434,8 @@ final class PaintModel: PaintSettingsObserver {
 
     /// Draws a shape between two corners, and returns what it may have changed.
     ///
-    /// A line and the border of a shape without a fill have the primary colour. A filled shape has the primary colour
-    /// inside a border of the stroke's width in the secondary colour.
+    /// A line and the border of a shape without a fill have the primary color. A filled shape has the primary color
+    /// inside a border of the stroke's width in the secondary color.
     private func render(_ tool: Tool, from a: IntPoint, to b: IntPoint) -> IntRect {
         let rect = IntRect(from: a, to: b)
         let round = Brush(size: strokeWidth, shape: .round)
@@ -478,7 +478,7 @@ final class PaintModel: PaintSettingsObserver {
         painted(drawClosed(points).union(area))
     }
 
-    /// Draws a closed path as a border, in the secondary colour over the primary one if the tool fills, and in the
+    /// Draws a closed path as a border, in the secondary color over the primary one if the tool fills, and in the
     /// primary one if it doesn't.
     private func drawClosed(_ points: [IntPoint]) -> IntRect {
         var area = IntRect.zero

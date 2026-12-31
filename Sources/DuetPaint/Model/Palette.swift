@@ -1,4 +1,4 @@
-/// The colours the user chooses from: twelve hues in four tones, and a ramp of sixteen greys.
+/// The colors the user chooses from: twelve hues in four tones, and a ramp of sixteen grays.
 enum Palette {
     static let colors: [RGB] = {
         var colors = [RGB]()
@@ -8,17 +8,17 @@ enum Palette {
             for hue in 0 ..< 12 {
                 colors.append(rgb(hue: Double(hue) * 30, saturation: saturation, value: value))
             }
-            // Four greys per row, so that the whole ramp reads from white to black, left to right and top to bottom.
+            // Four grays per row, so that the whole ramp reads from white to black, left to right and top to bottom.
             for step in 0 ..< 4 {
                 let index = row * 4 + step
-                let grey = UInt8((255.0 * (1 - Double(index) / 15)).rounded())
-                colors.append(RGB(r: grey, g: grey, b: grey))
+                let gray = UInt8((255.0 * (1 - Double(index) / 15)).rounded())
+                colors.append(RGB(r: gray, g: gray, b: gray))
             }
         }
         return colors
     }()
 
-    /// Converts a colour from hue (in degrees), saturation and value.
+    /// Converts a color from hue (in degrees), saturation and value.
     static func rgb(hue: Double, saturation: Double, value: Double) -> RGB {
         let c = value * saturation
         let x = c * (1 - abs((hue / 60).truncatingRemainder(dividingBy: 2) - 1))

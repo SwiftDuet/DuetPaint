@@ -5,7 +5,7 @@ protocol PaintSettingsObserver: AnyObject {
     func paintSettings(_ settings: PaintSettings, didChange changes: PaintSettings.Changes)
 }
 
-/// What the tool windows change and every document uses: the tool, the two colours and the width of the stroke.
+/// What the tool windows change and every document uses: the tool, the two colors and the width of the stroke.
 ///
 /// There is one for the whole application. Each document's ``PaintModel`` reads it when the user paints, so a change
 /// made in a tool window applies to whichever document the user draws in next.
@@ -15,7 +15,7 @@ final class PaintSettings {
     struct Changes: OptionSet {
         let rawValue: Int
         static let tool = Changes(rawValue: 1 << 0)
-        /// The primary or the secondary colour.
+        /// The primary or the secondary color.
         static let colors = Changes(rawValue: 1 << 1)
         static let strokeWidth = Changes(rawValue: 1 << 2)
         /// What ``PaintSettings/footprint`` says.
@@ -31,9 +31,9 @@ final class PaintSettings {
     static let strokeWidths = [1, 2, 4, 8, 16]
 
     private(set) var tool = Tool.brush
-    /// The colour of the left button: what paints, the border of a shape without a fill, and the fill of one with.
+    /// The color of the left button: what paints, the border of a shape without a fill, and the fill of one with.
     private(set) var primary = RGB.black
-    /// The colour of the right button: the border of a filled shape, what the eraser leaves, and the colour that a
+    /// The color of the right button: the border of a filled shape, what the eraser leaves, and the color that a
     /// selection treats as transparent when it is copied or moved.
     private(set) var secondary = RGB.white
     private(set) var strokeWidth = 2

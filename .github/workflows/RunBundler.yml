@@ -10,7 +10,7 @@
 # On a tag's push, once all platforms succeed, a separate job publishes them in the tag's GitHub release (creating it if
 # it doesn't exist yet).
 #
-# The Mac profile isn't here: it's signed and notarised on the maintainer's Mac, whose sd-cli bundle puts it in a disk
+# The Mac profile isn't here: it's signed and notarized on the maintainer's Mac, whose sd-cli bundle puts it in a disk
 # image with the same kind of name, added to the release by hand.
 #
 # The other sample apps have a similar file, with the Mac profile, and without the Flatpak and the zips that sd-cli

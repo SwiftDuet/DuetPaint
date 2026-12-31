@@ -7,7 +7,7 @@ export function ColorsApp() {
   const secondary = useTell(ColorsWindow, "secondary")
   return (
     <div className="colors">
-      <div className="chosen" title="Primary colour, in front, and secondary colour">
+      <div className="chosen" title="Primary color, in front, and secondary color">
         <span className="secondary" style={{ backgroundColor: secondary }} />
         <span className="primary" style={{ backgroundColor: primary }} />
       </div>

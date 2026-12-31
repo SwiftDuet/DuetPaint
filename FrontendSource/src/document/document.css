@@ -94,7 +94,7 @@
   to { stroke-dashoffset: -8; }
 }
 
-/* The cursor of a tool that touches an area: an outline of that area, visible on any colour. */
+/* The cursor of a tool that touches an area: an outline of that area, visible on any color. */
 .indicator {
   position: absolute;
   display: none;
@@ -107,7 +107,7 @@
 
 .stage.tool-text { cursor: text; }
 
-/* The place of the next character: a cell that blinks, visible on any colour. */
+/* The place of the next character: a cell that blinks, visible on any color. */
 .caret {
   position: absolute;
   pointer-events: none;

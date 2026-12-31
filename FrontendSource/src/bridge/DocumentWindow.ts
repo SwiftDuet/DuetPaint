@@ -82,7 +82,7 @@ const documentWindowAnswerKeys: { readonly [Name in keyof DocumentWindowAnswers]
  * Controller of a window that shows an image.
  *
  * The page only shows the image and forwards the mouse: every pixel is painted here, by the model. Each document has
- * a window of its own, and the windows of the tools, of the colours and of the stroke are the application's, shared
+ * a window of its own, and the windows of the tools, of the colors and of the stroke are the application's, shared
  * by all of them. Closing a document offers to save it, and closing the last one ends the application.
  */
 export const DocumentWindow = Object.freeze({
@@ -124,7 +124,7 @@ export const DocumentWindow = Object.freeze({
   /**
    * The button went down at a pixel of the image.
    *
-   * - Parameter secondary: Whether it is the right button, which paints with the two colours swapped.
+   * - Parameter secondary: Whether it is the right button, which paints with the two colors swapped.
    */
   pointerDown(args: { readonly x: number; readonly y: number; readonly shift: boolean; readonly alt: boolean; readonly clickCount: number; readonly secondary: boolean }): Promise<void> {
     return be.invoke("pointerDown", args) as Promise<void>
@@ -160,7 +160,7 @@ export const DocumentWindow = Object.freeze({
     return be.invoke("cancel", {}) as Promise<void>
   },
 
-  /** Delete: paints the selection with the secondary colour. */
+  /** Delete: paints the selection with the secondary color. */
   clearSelection(): Promise<void> {
     return be.invoke("clearSelection", {}) as Promise<void>
   },

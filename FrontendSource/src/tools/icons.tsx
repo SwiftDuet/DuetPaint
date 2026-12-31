@@ -72,7 +72,7 @@ const shapes: Record<Tool, { filled?: boolean; shape: ReactNode }> = {
   filledPolygon: { filled: true, shape: <path d={polygon} /> },
 }
 
-/** The icon of a tool: a drawing in the current text colour. */
+/** The icon of a tool: a drawing in the current text color. */
 export function ToolIcon({ tool }: { tool: Tool }) {
   const { filled, shape } = shapes[tool]
   return (

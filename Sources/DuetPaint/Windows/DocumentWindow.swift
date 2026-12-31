@@ -64,7 +64,7 @@ protocol DocumentWindowDelegate: AnyObject {
 /// Controller of a window that shows an image.
 ///
 /// The page only shows the image and forwards the mouse: every pixel is painted here, by the model. Each document has
-/// a window of its own, and the windows of the tools, of the colours and of the stroke are the application's, shared
+/// a window of its own, and the windows of the tools, of the colors and of the stroke are the application's, shared
 /// by all of them. Closing a document offers to save it, and closing the last one ends the application.
 @Exposed("/FrontendSource/src/bridge/DocumentWindow.ts")
 final class DocumentWindow: Window, PaintModelObserver, PaintSettingsObserver {
@@ -127,7 +127,7 @@ final class DocumentWindow: Window, PaintModelObserver, PaintSettingsObserver {
 
     /// The button went down at a pixel of the image.
     ///
-    /// - Parameter secondary: Whether it is the right button, which paints with the two colours swapped.
+    /// - Parameter secondary: Whether it is the right button, which paints with the two colors swapped.
     @Invocable(arguments: .object) func pointerDown(
         x: Int, y: Int, shift: Bool, alt: Bool, clickCount: Int, secondary: Bool
     ) {
@@ -165,7 +165,7 @@ final class DocumentWindow: Window, PaintModelObserver, PaintSettingsObserver {
         model.cancel()
     }
 
-    /// Delete: paints the selection with the secondary colour.
+    /// Delete: paints the selection with the secondary color.
     @Invocable func clearSelection() {
         model.clearSelection()
     }

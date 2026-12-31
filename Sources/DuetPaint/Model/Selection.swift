@@ -50,7 +50,7 @@ struct LiftedPixels: Sendable {
 
     /// Reads the selected pixels. Those outside the image are white.
     ///
-    /// - Parameter transparent: The colour whose pixels aren't put down, so that what is under them shows through.
+    /// - Parameter transparent: The color whose pixels aren't put down, so that what is under them shows through.
     init(_ selection: Selection, from bitmap: Bitmap, transparent: RGB? = nil) {
         width = selection.bounds.width
         height = selection.bounds.height
@@ -74,7 +74,7 @@ struct LiftedPixels: Sendable {
 }
 
 extension Bitmap {
-    /// Paints a colour over the selected pixels.
+    /// Paints a color over the selected pixels.
     @discardableResult
     mutating func clear(_ selection: Selection, with color: RGB = .white) -> IntRect {
         guard let mask = selection.mask else { return fill(selection.bounds, with: color) }

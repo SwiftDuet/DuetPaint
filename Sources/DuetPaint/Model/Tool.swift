@@ -17,7 +17,7 @@ enum Tool: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    /// Whether the tool fills the shape it draws, with the primary colour inside a border of the secondary one.
+    /// Whether the tool fills the shape it draws, with the primary color inside a border of the secondary one.
     var isFilled: Bool {
         switch self {
         case .filledRectangle, .filledRoundedRectangle, .filledOval, .filledFreeform, .filledPolygon: true

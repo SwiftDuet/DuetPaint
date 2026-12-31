@@ -30,7 +30,7 @@ Base:
         Background: Artwork/Document/Background.png
         Image: Artwork/Document/Image.png
         Text: Paint
-  # For a smaller application: the compiler optimises for size rather than speed, the linker strips the code that
+  # For a smaller application: the compiler optimizes for size rather than speed, the linker strips the code that
   # nothing uses, and the binaries are built without debug information, stripped on macOS and Linux, and with no symbol
   # files beside them. A release build dead-strips by default, but the profile says so rather than count on it.
   Optimization: size
@@ -44,8 +44,8 @@ Base:
     AppIcon: Artwork/Icon/Icon.icon
     Category: public.app-category.graphics-design
 
-# Made on the maintainer's Mac, not by the CI: signed with a Developer ID certificate, notarised and stapled, in a disk
-# image, itself signed, notarised and stapled, named much as RunBundler.yml names the others, for adding it to a
+# Made on the maintainer's Mac, not by the CI: signed with a Developer ID certificate, notarized and stapled, in a disk
+# image, itself signed, notarized and stapled, named much as RunBundler.yml names the others, for adding it to a
 # release by hand. Two environment variables give what belongs to the maintainer's Mac:
 #
 #     DEVELOPER_ID_APPLICATION  the certificate in the keychain, as in "Developer ID Application: Name (TEAMID)"

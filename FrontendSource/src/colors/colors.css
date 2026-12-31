@@ -4,7 +4,7 @@
   justify-content: center;
 }
 
-/* The two chosen colours, overlapped as in a paint program: the primary in front. */
+/* The two chosen colors, overlapped as in a paint program: the primary in front. */
 .chosen {
   position: relative;
   flex: none;
@@ -53,7 +53,7 @@
   background-color: inherit;
 }
 
-/* The chosen colour has a frame that shows on any background. */
+/* The chosen color has a frame that shows on any background. */
 .swatch.current {
   outline: 2px solid var(--ink);
   outline-offset: 1px;
@@ -61,7 +61,7 @@
   position: relative;
 }
 
-/* The secondary colour has a dashed frame, so that the two can be told apart. */
+/* The secondary color has a dashed frame, so that the two can be told apart. */
 .swatch.second {
   outline: 2px dashed var(--ink);
   outline-offset: 1px;

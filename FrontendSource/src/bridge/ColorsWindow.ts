@@ -2,21 +2,21 @@
 
 /** The state of `ColorsWindow`, which the page can only read. */
 export interface ColorsWindowState {
-  /** The colours to choose from, as `#rrggbb`. */
+  /** The colors to choose from, as `#rrggbb`. */
   readonly palette: readonly string[]
   /**
-   * The primary colour, of the left button: what paints, the border of a shape without a fill, and the fill of one
+   * The primary color, of the left button: what paints, the border of a shape without a fill, and the fill of one
    * with.
    */
   readonly primary: string
   /**
-   * The secondary colour, of the right button: the border of a filled shape, what the eraser leaves, and what a
+   * The secondary color, of the right button: the border of a filled shape, what the eraser leaves, and what a
    * selection treats as transparent when it is copied or moved.
    */
   readonly secondary: string
 }
 
-/** Controller of the window with the colours. */
+/** Controller of the window with the colors. */
 export const ColorsWindow = Object.freeze({
   /** Resolved when the page has received the window's state. */
   get ready(): Promise<void> {

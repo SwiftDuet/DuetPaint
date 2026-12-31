@@ -1,4 +1,4 @@
-/// An opaque colour with 8 bits per channel.
+/// An opaque color with 8 bits per channel.
 struct RGB: Hashable, Sendable {
     var r: UInt8
     var g: UInt8
@@ -7,7 +7,7 @@ struct RGB: Hashable, Sendable {
     static let white = RGB(r: 255, g: 255, b: 255)
     static let black = RGB(r: 0, g: 0, b: 0)
 
-    /// The colour as the CSS notation `#rrggbb`.
+    /// The color as the CSS notation `#rrggbb`.
     var hex: String {
         func pair(_ value: UInt8) -> String {
             let digits = String(value, radix: 16)
@@ -45,7 +45,7 @@ struct Bitmap: Equatable, Sendable {
 
     var bounds: IntRect { IntRect(x: 0, y: 0, width: width, height: height) }
 
-    /// An image filled with one colour. The sizes are clamped to 1...``maximumSide``.
+    /// An image filled with one color. The sizes are clamped to 1...``maximumSide``.
     init(width: Int, height: Int, fill: RGB = .white) {
         let width = min(max(width, 1), Self.maximumSide)
         let height = min(max(height, 1), Self.maximumSide)
@@ -89,7 +89,7 @@ struct Bitmap: Equatable, Sendable {
         x >= 0 && x < width && y >= 0 && y < height
     }
 
-    /// The colour of a pixel, or white outside the image.
+    /// The color of a pixel, or white outside the image.
     subscript(x: Int, y: Int) -> RGB {
         guard contains(x: x, y: y) else { return .white }
         let i = (y * width + x) * 4
